@@ -1,22 +1,96 @@
-## Purpose
+This pipeline annotates UniRef100 proteins with data from UniProt and several other databases. If you have not already run the required previous pipelines to get the Taxonomy, Compound, and Reaction databases, start [here](https://github.com/TealFurnholm/Universal-Taxonomy-Database). Once annotated, you can align your proteomics, metatranscriptomics (if you don't have a linked metagenome or are curious what's missing from your metagenome assembly), or genes/proteins from a single or a metagenome using [Diamond](https://github.com/bbuchfink/diamond).
 
-I've created this repository so that anyone can create or update a highly curated, Universal Reference Database for any microbiome meta-'omics studies.
-
-## What I mean by "Universal"
-* All domains of life and forms of sequences included: Bacteria, Archaea, Eukaryota, Mona (viruses, phages, plasmids, transposons...etc).
-* Useable for host and meta-transcriptomes, proteomics, and metagenomes
-* Useable for metabolomics by linking protein reaction annotations to a co-created Compound Database
-* Community functions and phylogeny directly linked
-
-## Creation Overview
-1. Download specific UniProt information - unfortunately has to be done manually
-2. Run 
-3. 
-
-## Add transporter class database proteins
-Currently there are only 475,311 annotated TCDB out of 275M+ proteins in the UR100. Align the UNIREF100 proteins to the TCDB proteins results in 46,779,923 aligned transporters.
+# STEP 1. Download UniProt
+The UniProt-UniRef databases are quite nice as a base. Unfortunately they do not directly link to reactions, compounds, and pathways in a helpful way. All proteins can be linked with both their compounds and reactions using their Kegg genes, Rhea IDs, and BioCyc monomer IDs. They also fail to distribute functional ids, which we will do using their UniRef90 protein clusters.
 ```
+wget -O uniprot-all.tab.gz 'https://www.uniprot.org/uniprot/?query=*&format=tab&force=true&columns=id,protein%20names,length,lineage-id,lineage(GENUS),lineage(SPECIES),organism,feature(SIGNAL),feature(TRANSMEMBRANE),database(TCDB),database(eggNOG),database(Pfam),database(TIGRFAMs),go-id,database(InterPro),ec,database(BioCyc),feature(DNA%20BINDING),feature(METAL%20BINDING),comment(SUBCELLULAR%20LOCATION),database(KEGG),rhea-id&compress=yes'
+```
+### If for some reason the above link has problems:
+Go to UniProt, do an empty search, select edit columns, search/select the following IN THIS ORDER!:
+ -  Entry
+ -  Protein names
+ -  Length    
+ -  Taxonomic lineage IDs
+ -  Taxonomic lineage (GENUS)    
+ -  Taxonomic lineage (SPECIES)
+ -  Organism
+ -  Signal peptide
+ -  Transmembrane
+ -  TCDB
+ -  eggNOG
+ -  Pfam
+ -  TIGRFAMs
+ -  Gene ontology IDs
+ -  InterPro
+ -  EC number
+ -  BioCyc
+ -  DNA binding
+ -  Metal binding
+ -  Subcellular location [CC]
+ -  KEGG
+ -  Rhea ID
+<p></p>
+Now save, check box to select all proteins, hit download, change to tab delimited, compressed, and download (be patient!). Move the file to the folder with the rest of your Universal Reference database files.
+
+
+# STEP 2. Clean-up UniProt
+Download the script from [here](https://github.com/TealFurnholm/Universal_Microbiomics_Alignment_Database/blob/main/CurateUniProt.pl)
+```
+perl CurateUniProt.pl
+```
+This script will automatically download (i.e. you don't have to do anything but run the above script):
+ - The UniRef100 protein [fasta](https://ftp.uniprot.org/pub/databases/uniprot/uniref/uniref100/uniref100.fasta.gz)
+    - The script identifies any amino acids that are >15% of the total aa composition of the protein, and gets at least the taxon IDs of UniRef proteins that are not in UniProt (yes, for some reason they have proteins in UniRef not in UniProt!).
+ - The UniProt to UniRef id mapping [file](https://ftp.uniprot.org/pub/databases/uniprot/current_release/knowledgebase/idmapping/idmapping.dat.gz)
+ - The TCDB transporter [substrates](https://www.tcdb.org/cgi-bin/substrates/getSubstrates.py)
+It will load the prior Universal Database Pipeline outputs
+ - The UniProt-to-RXNs, Kegg_Prots-to-RXNs, ECnums-to-RXNs, BioCyc-Monomers-to-RXNs outputs from creating the [Universal Reactions Database](https://github.com/TealFurnholm/Universal_Biological_Compounds_Database/wiki)
+ - The [Universal Taxonomy Database](https://github.com/TealFurnholm/Universal-Taxonomy-Database)
+ - And it will load the uniprot-all.tab.gz from Step 1
+
+### Output
+The script outputs a gzipped file: UNIPROT_INFO_[Month]_[Year].txt.gz.
+* UniProtID
+* Protein_Name
+* Length
+* UniRef100
+* UniRef90
+* TaxonId
+* Lineage
+* Signal_Peptide
+* TMS
+* DNA
+* Metal
+* TCDB_transporter
+* Location
+* COG
+* Pfam
+* Tigr
+* Gene_Ontology
+* InterPro
+* ECs
+* Kegg_reaction
+* Rhea_reaction
+* Biocyc_reaction
+* Reactant_Compounds
+* Product_Compounds
+* Transported_Compounds
+
+
+# STEP 3. Annotate UniRef
+Download the script from [here](https://github.com/TealFurnholm/Universal_Microbiomics_Alignment_Database/blob/main/CurateUniRef.pl)
+```
+perl CurateUniRef.pl
+```
+This script will automatically download UniParc and does have to loop through some pretty big data, be patient. It also uses the UniRef90 annotations and gene counts (a UniRef100 protein may have orthologs in dozens of organisms) to pick the most likely function ids for each of the 18 function types. After all the UniProt-UniRef100 proteins are annotated, it uses the UniParc info to annotate the remaining UniRef100 proteins.
+
+# STEP 4. Annotate TCDB proteins
+Currently there are only 475,311 annotated TCDB out of 275M+ proteins in the UR100. This process aligns the UNIREF100 proteins to the TCDB proteins (Oct-2021: 46,779,923 aligned transporters = much better!). The script then updates the uniref100 annotations file. I did a bunch of spot testing, and it seems that a %ID of >60% and coverage of >50% will get you the correct transporter classification, though lower % will still get you the same pfams/domains and transporter family. Since we are using TCDB for more than just identification of the protein, I'm going to be a bit more strict. If you find this is too low, just change the the % in the script under the section "input the matches". Get the perl script [here](https://github.com/TealFurnholm/Universal_Microbiomics_Alignment_Database/blob/main/AnnotateTCDB.pl)
+```
+wget -O tcdb.faa http://www.tcdb.org/public/tcdb
+~/diamond makedb --in tcdb.faa -d tcdb
 ~/diamond blastp -d tcdb.dmnd -q uniref100.fasta.gz -o UR100vsTCDB.m8 --query-cover 50 --top 0.5 --threads 20 --strand both -f 6 qseqid qlen sseqid slen qstart qend sstart send evalue pident mismatch qcovhsp scovhsp;
+perl AnnotateTCDB.pl UNIREF100_INFO_[Month]_[Year].txt
 ```
 
 
