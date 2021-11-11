@@ -33,30 +33,40 @@ Go to UniProt, do an empty search, select edit columns, search/select the follow
 Now save, check box to select all proteins, hit download, change to tab delimited, compressed, and download (be patient!). Move the file to the folder with the rest of your Universal Reference database files.
 
 
-# STEP 2. Clean-up UniProt
+# STEP 2. Annotate TCDB proteins
+Currently there are only 475,311 annotated TCDB out of 275M+ proteins in the UR100. This process aligns the UNIREF100 proteins to the TCDB proteins (Oct-2021: 46,779,923 aligned transporters = much better!). I did a bunch of spot testing, and it seems that a %ID of >60% and coverage of >50% will get you the correct transporter classification, though lower % will still get you the same pfams/domains and transporter family. Since we are using TCDB for more than just identification of the protein, I'm going to be a bit more strict. If you find this is too low, just change the the % in the script under the section "input the matches".<br>
+```
+wget -N https://ftp.uniprot.org/pub/databases/uniprot/uniref/uniref100/uniref100.fasta.gz
+wget -O tcdb.faa http://www.tcdb.org/public/tcdb
+~/diamond makedb --in tcdb.faa -d tcdb
+~/diamond blastp -d tcdb.dmnd -q uniref100.fasta.gz -o UR100vsTCDB.m8 --query-cover 50 --top 0.5 --threads 20 --strand both -f 6 qseqid qlen sseqid slen qstart qend sstart send evalue pident mismatch qcovhsp scovhsp;
+```
+
+
+# STEP 3. Clean-up UniProt
 Download the script from [here](https://github.com/TealFurnholm/Universal_Microbiomics_Alignment_Database/blob/main/CurateUniProt.pl)
+
 ```
 perl CurateUniProt.pl
 ```
 1. This script will automatically download:
-* The UniRef100 protein fasta [here](https://ftp.uniprot.org/pub/databases/uniprot/uniref/uniref100/uniref100.fasta.gz)
 * The UniProt to UniRef id mapping [here](https://ftp.uniprot.org/pub/databases/uniprot/current_release/knowledgebase/idmapping/idmapping.dat.gz)
 * The TCDB transporter substrates [here](https://www.tcdb.org/cgi-bin/substrates/getSubstrates.py)
-2. It will load UMRAD outputs described [here](https://github.com/TealFurnholm/Universal_Biological_Compounds_Database/wiki)
+2. The script loads the UniProt to UniRef IDs, and gets UniRef100 protein length and any spurious amino acid composition (>10%)
+3. It loads the transporter substrates and UniRef100 vs TCDB alignments
+4. It loads the UMRAD outputs described [here](https://github.com/TealFurnholm/Universal_Biological_Compounds_Database/wiki)
     * all_reaction_info_'.$version.'.txt 
     * all_upid_rxns_'.$version.'.txt
     * all_kegg_rxns_'.$version.'.txt
     * all_ec_rxns_'.$version.'.txt 
     * all_mono_rxns_'.$version.'.txt 
-3. It loads curated taxonomy database found [here](https://github.com/TealFurnholm/Universal-Taxonomy-Database)
-4. And it will load the uniprot-all.tab.gz from Step 1
-5. The script gets protein length and any spurious amino acid composition (>10%)
-6. The script the loops through UniProt proteins
-    * retrieves protein length, uniref100 and uniref90 IDs, 
-    * fixes missing taxonomy where if the genus or species is in the taxonomy database, adding it to the taxonomy database file
-    * 
-    * 
-    * 
+5. It loads the curated taxonomy database found [here](https://github.com/TealFurnholm/Universal-Taxonomy-Database)
+6. Finally it loops through the uniprot-all.tab.gz proteins from Step 1
+    * retrieves protein length, uniref100 and uniref90 IDs 
+    * fixes missing taxonomy: if the genus or species is in the taxonomy database, adding the species/strain to the taxonomy database file
+    * fixes all common function annotations, filling in the TCDB
+    * gets/fixes all the kegg, rhea, and biocyc reactions and left/right compounds
+    * fix/compress names and add any spurious %AA annotation
 
 ### Output
 The script outputs a gzipped file: UNIPROT_INFO_[Month]_[Year].txt.gz.
@@ -94,13 +104,4 @@ perl CurateUniRef.pl
 ```
 This script will automatically download UniParc and does have to loop through some pretty big data, be patient. It also uses the UniRef90 annotations and gene counts (a UniRef100 protein may have orthologs in dozens of organisms) to pick the most likely function ids for each of the 18 function types. After all the UniProt-UniRef100 proteins are annotated, it uses the UniParc info to annotate the remaining UniRef100 proteins.
 
-# STEP 4. Annotate TCDB proteins
-Currently there are only 475,311 annotated TCDB out of 275M+ proteins in the UR100. This process aligns the UNIREF100 proteins to the TCDB proteins (Oct-2021: 46,779,923 aligned transporters = much better!). The script then updates the uniref100 annotations file. I did a bunch of spot testing, and it seems that a %ID of >60% and coverage of >50% will get you the correct transporter classification, though lower % will still get you the same pfams/domains and transporter family. Since we are using TCDB for more than just identification of the protein, I'm going to be a bit more strict. If you find this is too low, just change the the % in the script under the section "input the matches". Get the perl script [here](https://github.com/TealFurnholm/Universal_Microbiomics_Alignment_Database/blob/main/AnnotateTCDB.pl)
-```
-wget -O tcdb.faa http://www.tcdb.org/public/tcdb
-~/diamond makedb --in tcdb.faa -d tcdb
-~/diamond blastp -d tcdb.dmnd -q uniref100.fasta.gz -o UR100vsTCDB.m8 --query-cover 50 --top 0.5 --threads 20 --strand both -f 6 qseqid qlen sseqid slen qstart qend sstart send evalue pident mismatch qcovhsp scovhsp;
-perl AnnotateTCDB.pl UNIREF100_INFO_[Month]_[Year].txt
-```
-
-
+# STEP 4. 
