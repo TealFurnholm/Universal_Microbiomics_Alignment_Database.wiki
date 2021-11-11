@@ -38,15 +38,25 @@ Download the script from [here](https://github.com/TealFurnholm/Universal_Microb
 ```
 perl CurateUniProt.pl
 ```
-This script will automatically download (i.e. you don't have to do anything but run the above script):
- - The UniRef100 protein [fasta](https://ftp.uniprot.org/pub/databases/uniprot/uniref/uniref100/uniref100.fasta.gz)
-    - The script identifies any amino acids that are >15% of the total aa composition of the protein, and gets at least the taxon IDs of UniRef proteins that are not in UniProt (yes, for some reason they have proteins in UniRef not in UniProt!).
- - The UniProt to UniRef id mapping [file](https://ftp.uniprot.org/pub/databases/uniprot/current_release/knowledgebase/idmapping/idmapping.dat.gz)
- - The TCDB transporter [substrates](https://www.tcdb.org/cgi-bin/substrates/getSubstrates.py)
-It will load the prior Universal Database Pipeline outputs
- - The UniProt-to-RXNs, Kegg_Prots-to-RXNs, ECnums-to-RXNs, BioCyc-Monomers-to-RXNs outputs from creating the [Universal Reactions Database](https://github.com/TealFurnholm/Universal_Biological_Compounds_Database/wiki)
- - The [Universal Taxonomy Database](https://github.com/TealFurnholm/Universal-Taxonomy-Database)
- - And it will load the uniprot-all.tab.gz from Step 1
+1. This script will automatically download:
+* The UniRef100 protein fasta [here](https://ftp.uniprot.org/pub/databases/uniprot/uniref/uniref100/uniref100.fasta.gz)
+* The UniProt to UniRef id mapping [here](https://ftp.uniprot.org/pub/databases/uniprot/current_release/knowledgebase/idmapping/idmapping.dat.gz)
+* The TCDB transporter substrates [here](https://www.tcdb.org/cgi-bin/substrates/getSubstrates.py)
+2. It will load UMRAD outputs described [here](https://github.com/TealFurnholm/Universal_Biological_Compounds_Database/wiki)
+    * all_reaction_info_'.$version.'.txt 
+    * all_upid_rxns_'.$version.'.txt
+    * all_kegg_rxns_'.$version.'.txt
+    * all_ec_rxns_'.$version.'.txt 
+    * all_mono_rxns_'.$version.'.txt 
+3. It loads curated taxonomy database found [here](https://github.com/TealFurnholm/Universal-Taxonomy-Database)
+4. And it will load the uniprot-all.tab.gz from Step 1
+5. The script gets protein length and any spurious amino acid composition (>10%)
+6. The script the loops through UniProt proteins
+    * retrieves protein length, uniref100 and uniref90 IDs, 
+    * fixes missing taxonomy where if the genus or species is in the taxonomy database, adding it to the taxonomy database file
+    * 
+    * 
+    * 
 
 ### Output
 The script outputs a gzipped file: UNIPROT_INFO_[Month]_[Year].txt.gz.
