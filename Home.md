@@ -6,7 +6,7 @@ Be sure to complete these first 3 steps before proceeding:
     <br>2. Universal Compounds Database: [found here](https://github.com/TealFurnholm/Universal_Biological_Compounds_Database)
     <br>3. Universal Reactions Database: [found here](https://github.com/TealFurnholm/Universal_Biological_Reactions_Database)
 
-Once you finish this last UMRAD step, you can align your proteomics, metatranscriptomics, or (meta-)genes/proteins using [Diamond](https://github.com/bbuchfink/diamond).
+Once you finish this last UMRAD step - Step 4: Universal Multi-omics Reference and Alignment Database, you can align your proteomics, metatranscriptomics, or (meta-)genes/proteins using [Diamond](https://github.com/bbuchfink/diamond).
 
 # STEP 1. Download UniProt
 The UniProt-UniRef databases are quite nice as a base. Unfortunately they do not directly link to reactions, compounds, and pathways in a helpful way. All proteins can be linked with both their compounds and reactions using their Kegg genes, Rhea IDs, and BioCyc monomer IDs. They also fail to distribute functional ids, which we will do using their UniRef90 protein clusters.
