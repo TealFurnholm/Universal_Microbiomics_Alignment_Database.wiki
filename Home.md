@@ -48,6 +48,7 @@ As said, these are sloooooow, so probably want to open several shells and downlo
  - Get TCDB substrates
 ```
 wget -N https://ftp.uniprot.org/pub/databases/uniprot/uniref/uniref100/uniref100.fasta.gz;
+wget -N https://ftp.uniprot.org/pub/databases/uniprot/current_release/uniparc/uniparc_all.xml.gz
 wget -N https://ftp.uniprot.org/pub/databases/uniprot/current_release/knowledgebase/idmapping/idmapping.dat.gz;
 zcat idmapping.dat.gz | grep -P "(UniRef100|UniRef90)" | gzip > uniprot_to_uniref.txt.gz;
 wget -N https://www.tcdb.org/cgi-bin/substrates/getSubstrates.py;
