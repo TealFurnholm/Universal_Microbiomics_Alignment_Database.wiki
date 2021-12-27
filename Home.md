@@ -1,5 +1,5 @@
 # Welcome to U.M.R.A.D - the Universal Multi-omics Reference and Alignment Database
-### This pipeline compiles all Taxonomy, all Enzymes, all Biological Compounds and all Proteins, integrating them as a comprehensive reference for linking and analyzing the various meta-'omics. UMRAD, in unifying as much publicly available scientific knowledge, was designed to apply to both host-associated and environmental samples without caveat.
+#### This pipeline compiles all Taxonomy, all Enzymes, all Biological Compounds and all Proteins, integrating them as a comprehensive reference for linking and analyzing the various meta-'omics. UMRAD, in unifying as much publicly available scientific knowledge, was designed to apply to both host-associated and environmental samples without caveat.
 
 Be sure to complete these first 3 steps before proceeding:
     <br>1. Universal Taxonomy Database: [found here](https://github.com/TealFurnholm/Universal-Taxonomy-Database)
