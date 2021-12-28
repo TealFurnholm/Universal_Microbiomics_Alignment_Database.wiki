@@ -112,5 +112,37 @@ Download the script from [here](https://github.com/TealFurnholm/Universal_Microb
 ```
 perl CurateUniRef.pl
 ```
-This script will automatically download UniParc and does have to loop through some pretty big data, be patient. It also uses the UniRef90 annotations and gene counts (a UniRef100 protein may have orthologs in dozens of organisms) to pick the most likely function ids for each of the 18 function types. After all the UniProt-UniRef100 proteins are annotated, it uses the UniParc info to annotate the remaining UniRef100 proteins.
+1. Check input files
+2. Load inputs
+* load tcdb substrates
+* load uniref tcdb alignments
+* load function combos
+* load taxonomy
+* load function names
+* load prot-len uniref ids
+3. load curated uniprot
+- get upid, ur100, ur90, and prot domains for centroid prots
+- separate tcdb aligned vs uniprot derived, fetch any tcdb cpds
+- get function combos
+- add missing funcs using combos
+- clean up func annotations - dedup and nsort
+- print out final uniprot
+4. load uniparc
+- get uniref100 and uniref90 from PID
+- get tids, pids, tigr, pfam, interpro, prot name
+- assign to ur100
+5. loop through ur90-ur100
+- sum func/cpd info for ur90 using ur100
+- get best ur100 info from uniprot annots
+- or fill in missing info from ur90 annots
+- compile annotations, dedup and sort
+- fill in missing names with function names
+- deref ur90
+6. loop through remaining un100 prots
+- get pids tids ..etc
+- compile best function annnotations
+- get good name
+- add any aligned tcdb
+- sort and dedup annotations
+
 
